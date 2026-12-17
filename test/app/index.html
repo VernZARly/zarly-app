@@ -652,7 +652,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 7; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 8; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -972,6 +972,8 @@ async function syncNow() {
       }
     }
     if (changed) saveLocal();
+    // First sync with an account that has no settings yet (after the sync move, 17 Dec): this phone's settings become the account's
+    if (first && !remote.some(r => r.id === 'settings') && !(SY.lrev.settings > (SY.base.settings || 0))) SY.lrev.settings = syStamp();
     const out = [];
     for (const [id, L] of Object.entries(SY.lrev)) if (L > (SY.base[id] || 0)) out.push([id, JSON.stringify(id === 'settings' ? S : monthDoc(id.slice(2))), L]);
     if (out.length) await fbPush(out);
