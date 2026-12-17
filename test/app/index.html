@@ -644,6 +644,10 @@ function copyApkLink() {
   try { navigator.clipboard.writeText(APK_URL).then(() => toast('APK link copied. Paste it in a chat'), shown); } catch { shown(); }
 }
 let updPoll = null;
+// Check now (Android): the app calls this when it's done. New pages: reload into them and say so after; nothing new: say so (17 Dec)
+window.vfWebUpdated = up => { if (up) { try { localStorage.setItem('vf-justupd', '1'); } catch {} location.reload(); return; }
+  const u = updInfo(); if (!u || !/^ready/.test(u.state || '')) toast('ZARly is up to date'); };
+setTimeout(() => { try { if (localStorage.getItem('vf-justupd')) { localStorage.removeItem('vf-justupd'); toast(isOwner() || WEB_BUILD ? `Updated to version ${WEB_V}${WEB_BUILD ? ' test ' + WEB_BUILD : ''}` : 'Updated to the latest version'); } } catch {} }, 1500);
 function pollUpd() { clearInterval(updPoll); let n = 0; updPoll = setInterval(() => { if (route.p !== 'prefs' || ++n > 40) { clearInterval(updPoll); return; } const c = $('#updcard'); if (c) c.outerHTML = updCard(); const u = updInfo(); if (u && /^(ready|up to date|error)/.test(u.state || '') && n > 2) clearInterval(updPoll); }, 1000); }
 function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add').hidden) { setTimeout(maybeNews, 4000); return; }
   let seen = null; try { seen = localStorage.getItem('vf-seen-v'); } catch {}
@@ -652,7 +656,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 8; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 9; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
