@@ -656,7 +656,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 9; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 10; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -944,7 +944,7 @@ function mergeMonth(a, b) { // newest change wins per transaction; a deletion wi
   const tx = {}, del = {}; const at = a.tx || {}, bt = b.tx || {}, ad = a.del || {}, bd = b.del || {};
   for (const id of new Set([...Object.keys(at), ...Object.keys(bt), ...Object.keys(ad), ...Object.keys(bd)])) {
     const t = !bt[id] || (at[id] && (at[id].mt || 0) >= (bt[id].mt || 0)) ? at[id] : bt[id]; const dt = Math.max(ad[id] || 0, bd[id] || 0);
-    if (t && (t.mt || 0) > dt) tx[id] = t; else if (dt) del[id] = dt; }
+    if (t && (!dt || (t.mt || 0) > dt)) tx[id] = t; else if (dt) del[id] = dt; } /* 17 Dec: never-edited transactions (no mt, e.g. Cashew imports) were dropped */
   return {tx, del};
 }
 const monthTx = m => { const o = {}; for (const t of TX.values()) if (mk(t.date) === m) o[t.id] = t; return o; };
